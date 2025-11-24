@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>File Upload & Download</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #eef2f7;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .box {
+            width: 360px;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 0 12px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        input[type="file"],
+        input[type="text"] {
+            width: 100%;
+            padding: 10px;
+            margin-top: 12px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+        }
+
+        button {
+            width: 100%;
+            margin-top: 12px;
+            padding: 10px;
+            border: none;
+            background: #1976d2;
+            color: white;
+            font-size: 16px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #0d47a1;
+        }
+
+        #msg {
+            margin-top: 15px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+<div class="box">
+    <h2>File Upload & Download</h2>
+
+    <!-- Upload Input -->
+    <input type="file" id="fileInput">
+    <button onclick="uploadFile()">Upload File</button>
+
+    <!-- Download Input -->
+    <input type="text" id="downloadName" placeholder="Enter filename to download">
+    <button onclick="downloadFile()">Download File</button>
+
+    <p id="msg"></p>
+</div>
+
+<script>
+    // Upload File
+    function uploadFile() {
+        const file = document.getElementById("fileInput").files[0];
+        const msg = document.getElementById("msg");
+
+        if (!file) {
+            msg.innerHTML = "Please select a file to upload!";
+            msg.style.color = "red";
+            return;
+        }
+
+        const formData = new FormData();
+        formData.append("file", file);
+
+        fetch("http://localhost:8081/upload-file", {
+            method: "POST",
+            body: formData
+        })
+        .then(response => response.text())
+        .then(data => {
+            msg.innerHTML = "File uploaded successfully!";
+            msg.style.color = "green";
+        })
+        .catch(err => {
+            msg.innerHTML = "Upload failed!";
+            msg.style.color = "red";
+        });
+    }
+
+    // Download File (with file-not-found alert)
+    function downloadFile() {
+        const fileName = document.getElementById("downloadName").value;
+        const msg = document.getElementById("msg");
+
+        if (!fileName) {
+            msg.innerHTML = "Please enter the filename!";
+            msg.style.color = "red";
+            return;
+        }
+
+        const checkUrl = `http://localhost:8081/download-faster?fileName=${fileName}`;
+
+        // First check if file exists (HEAD request)
+        fetch(checkUrl, { method: "HEAD" })
+            .then(response => {
+                if (response.ok) {
+                    // If file exists → download
+                    window.location.href = checkUrl;
+                } else {
+                    alert("❌ File not found! Please enter a correct filename.");
+                }
+            })
+            .catch(error => {
+                alert("⚠ Something went wrong while checking the file.");
+            });
+    }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,25 @@
+# Java compiled class files
+*.class
+
+# Logs
+*.log
+
+# Maven target directory
+/target/
+
+# Eclipse & IntelliJ
+/.idea/
+/*.iml
+/.classpath
+/.project
+/.settings/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Environment variables
+.env
+
+# Spring Boot specific
+spring.log
